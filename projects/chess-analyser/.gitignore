@@ -1,0 +1,15 @@
+node_modules
+dist
+public/engine/
+public/book.json
+public/licenses/
+*.log
+public/Chess-Master-Source.zip
+.env
+.env.*
+.openai/
+.DS_Store
+__pycache__/
+.venv/
+scanner/pieces/
+scanner/model.bin

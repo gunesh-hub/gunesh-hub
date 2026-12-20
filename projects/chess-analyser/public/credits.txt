@@ -1,0 +1,52 @@
+Chess Master
+Personal analysis board and training application. Application source, tests, and setup guide are available in Chess-Master-Source.zip.
+
+Stockfish.js 19.0.2 by Nathan Rugg and contributors, based on Stockfish by the Stockfish developers. Distributed under GPL v3. The full network is delivered in twelve byte ranges and reassembled on the device without modification.
+https://github.com/nmrugg/stockfish.js/tree/v19.0.2
+https://github.com/official-stockfish/Stockfish
+/licenses/stockfish.txt
+
+Piece designs distributed by Lichess, GPL v2 or later.
+Merida by Armando Hernandez Marroquin
+Classic by Colin M. L. Burnett
+https://github.com/lichess-org/lila/tree/master/public/piece
+https://github.com/lichess-org/lila/blob/master/COPYING.md
+
+Lichess chess openings dataset, CC0
+https://github.com/lichess-org/chess-openings
+
+chess.js by Jeff Hlywa and contributors, BSD 2-Clause
+/licenses/chess.js.txt
+React and React DOM, MIT
+/licenses/react.txt
+/licenses/react-dom.txt
+Tailwind CSS, MIT
+/licenses/tailwindcss.txt
+Lucide icons, ISC and MIT
+/licenses/lucide-react.txt
+Inter and Manrope variable fonts, SIL Open Font License
+/licenses/inter.txt
+/licenses/manrope.txt
+
+Learning references
+John Bartholomew, IM, Chess Fundamentals and Resources for Chess Improvers
+https://johnbartholomewchess.com/chess/resources-for-chess-improvers/
+Akash Ganesan, GM, five opening principles
+https://www.chess.com/blog/gakashchess/5-opening-principles-every-chess-beginners-need-to-learn
+These sources inform general teaching priorities. Individual recommendations and variations come from Stockfish. Neither player was involved in the creation or endorsement of this application.
+
+Photo import uses a small classifier trained locally with synthetic examples of the following Lichess piece designs. No additional piece sets are served by the app.
+public/piece/cburnett | [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett) | [GPLv2+](https://www.gnu.org/licenses/gpl-2.0.txt)
+public/piece/chessnut | [Alexis Luengas](https://github.com/LexLuengas) | [Apache 2.0](https://github.com/LexLuengas/chessnut-pieces/blob/master/LICENSE.txt)
+public/piece/merida | Armando Hernandez Marroquin | [GPLv2+](https://www.gnu.org/licenses/gpl-2.0.txt)
+public/piece/california | [Jerry S.](https://sites.google.com/view/jerrychess/home) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+public/piece/maestro | sadsnake1 | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+public/piece/fresca | sadsnake1 | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+public/piece/cardinal | sadsnake1 | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+public/piece/tatiana | sadsnake1 | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+public/piece/staunty | sadsnake1 | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+public/piece/dubrovny | sadsnake1 | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+public/piece/kiwen-suwi | [neverRare](https://github.com/neverRare) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+public/piece/mpchess | [Maxime Chupin](https://github.com/chupinmaxime) | [GPL3v3+](https://www.gnu.org/licenses/quick-guide-gplv3.en.html)
+public/piece/chess7 | [Style-7](http://www.styleseven.com/) | "freeware"
+public/piece/leipzig | Armando Hernandez Marroquin | ["freeware"](http://www.enpassant.dk/chess/fonteng.htm#LEIPZIG)

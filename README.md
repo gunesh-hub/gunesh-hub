@@ -1,6 +1,12 @@
 # Hi, I’m Gunesh 👋
 
-I work on robotics and IoT projects with a focus on hands-on learning. In my workshops for engineering students, I like to start with a prediction. Here’s one you can try.
+I work on robotics and IoT projects with a focus on hands-on learning. In my workshops for engineering students, we predict what will happen, then test it together.
+
+## Featured project
+
+**[Chess Master · Chess analyser](https://github.com/gunesh-hub/gunesh-hub/tree/main/projects/chess-analyser)**
+
+Where did a chess game turn? Replay a finished game with Stockfish 19, scan a board diagram or try a different move. The [four-move example](https://github.com/gunesh-hub/gunesh-hub/tree/main/projects/chess-analyser#try-a-four-move-game) shows how a bishop protects a checkmating queen.
 
 ## A 30-second robotics challenge
 
