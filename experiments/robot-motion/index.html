@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Motion Lab · Gunesh</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0; background:#f6f5ef; color:#142c31; font:1rem/1.5 system-ui,sans-serif}
+main {max-width:1080px; margin:auto; padding:clamp(18px,4vw,48px) 20px}
+header {display:flex; align-items:center; gap:.7rem; font-weight:700; font-size:.86rem; color:#265b59}
+header svg {width:29px; height:29px}
+h1 {font-size:clamp(2rem,5.2vw,3.7rem); line-height:1.1; letter-spacing:-.05em; margin:1.4rem 0 .5rem}
+p {margin:0 0 1.4rem; color:#496165}
+.experiment {display:grid; grid-template-columns:1.55fr 1fr; border-radius:20px; overflow:hidden; border:1px solid #d4dfd8; background:#fff}
+figure {margin:0; background:#102b34; color:#edfdf6; display:flex; flex-direction:column; justify-content:space-between; padding:18px}
+figcaption,.row,.actions {display:flex; justify-content:space-between; align-items:center; gap:.6rem; flex-wrap:wrap}
+figcaption {font-size:.92rem; font-weight:600}
+#plot {display:block; width:100%; height:auto; margin:auto 0}
+#timer,.number,output {font-variant-numeric:tabular-nums}
+#timer {color:#9ed7d1}
+.key {display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.1rem; color:#d9eae9; font-size:.88rem}
+.key span::before {content:""; display:inline-block; width:22px; margin:0 .45rem .25rem 0; border-top:3px solid #69edcf}
+.key #comparison::before {border-top:3px dashed #ffbf74}
+section {padding:clamp(18px,3vw,32px); min-width:0}
+label,summary {font-weight:650}
+output {font-weight:700; color:#006b5d}
+input {accent-color:#007663; width:100%; cursor:pointer; margin:6px 0 .9rem; min-height:28px}
+small {display:block; color:#53676c; font-size:.86rem}
+.results {display:grid; grid-template-columns:1fr 1fr; border-block:1px solid #dce4df; padding:1rem 0; margin:.65rem 0 1.25rem}
+.number {font-size:clamp(1.25rem,2vw,1.6rem); font-weight:700; letter-spacing:-.04em}
+#explain {margin:.25rem 0 1rem; min-height:3em; font-size:.95rem}
+button {font:600 .95rem system-ui; color:#20464b; cursor:pointer; background:white; border:1px solid #b9ccc9; border-radius:9px; padding:.8rem .9rem; min-height:44px}
+button:hover {background:#e8f4ef}
+button:focus-visible,input:focus-visible,summary:focus-visible {outline:3px solid #db8511; outline-offset:3px}
+#run {flex:1; background:#006e5c; color:white; border-color:transparent}
+#run:hover {background:#005b4c}
+#keep {flex-grow:1}
+#reset {padding-inline:4px; border:none; margin-top:4px; font-size:.87rem; text-decoration:underline}
+aside {padding:1.3rem 0 0; max-width:78ch}
+aside p {margin-bottom:.6rem}
+summary {cursor:pointer; color:#006b5d; padding:.4rem 0}
+@media(max-width:760px){.experiment{grid-template-columns:1fr}figure{padding:14px}#plot{max-height:40vh}#explain{min-height:0}main{padding-inline:14px}h1{margin-top:1rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="16" cy="16" r="12"/><path d="m7 25 9-20 9 20-9-5Z" fill="#72dec2"/></svg>
+  Gunesh &nbsp;/&nbsp; Robotics experiments
+</header>
+<h1>Robot Motion Lab</h1>
+<p>What happens to the path if you double the turn rate? Save a path, change one speed, then compare.</p>
+<div class="experiment">
+  <figure>
+    <figcaption><span>Top view</span><span id="timer">0.0 s</span></figcaption>
+    <svg id="plot" role="img" viewBox="0 0 560 430" aria-labelledby="description">
+      <title id="description">Predicted robot path</title>
+      <path id="grid" fill="none" stroke="#25444d" stroke-width="1"/>
+      <path id="reference" fill="none" stroke="#ffbf74" stroke-width="3" stroke-dasharray="9 7"/>
+      <path id="preview" fill="none" stroke="#69edcf" stroke-width="3.5" opacity=".75"/>
+      <path id="trace" fill="none" stroke="#99ffe2" stroke-width="5" stroke-linecap="round"/>
+      <circle id="start" r="5" fill="#fff"/>
+      <g id="robot">
+        <rect x="-16" y="-16" width="32" height="32" rx="8" fill="#f8faf0" stroke="#102b34" stroke-width="2"/>
+        <rect x="-11" y="-19" width="20" height="6" rx="2" fill="#91afbb"/>
+        <rect x="-11" y="13" width="20" height="6" rx="2" fill="#91afbb"/>
+        <path d="M-7-9 14 0 -7 9 -3 0Z" fill="#007968"/>
+      </g>
+      <path id="bar" fill="none" stroke="#bfdad9" stroke-width="2"/>
+      <text id="scale" fill="#d4e6e6" font-size="16" y="418" x="18"></text>
+    </svg>
+    <div class="key"><span>Current path</span><span id="comparison" hidden></span></div>
+  </figure>
+  <section aria-label="Motion controls">
+    <div class="row"><label for="speed">Forward speed</label><output id="v" for="speed"></output></div>
+    <input type="range" id="speed" min="0" max="2" step="0.1" value="1">
+    <div class="row"><label for="turn">Turn rate</label><output id="w" for="turn"></output></div>
+    <input type="range" id="turn" min="-1.5" max="1.5" step="0.05" value="0.5">
+    <small>Negative turns right. Positive turns left.</small>
+    <div class="results">
+      <div><small>Radius</small><div class="number" id="radius"></div></div>
+      <div><small>Time per turn</small><div class="number" id="period"></div></div>
+    </div>
+    <p id="explain" aria-live="polite"></p>
+    <div class="actions">
+      <button id="run">Run</button>
+      <button id="keep">Save path</button>
+    </div>
+    <button id="reset">Reset experiment</button>
+  </section>
+</div>
+<aside>
+  <p><strong>Try this.</strong> With a forward speed of 1 m/s, make the robot follow a circle with a radius of 4 m. Can you do it in both directions?</p>
+  <details><summary>Check the maths</summary>
+    <p>Divide the forward speed by the absolute turn rate. At 1 m/s, a turn rate of +0.25 rad/s gives a 4 m left turn. Use −0.25 rad/s for a right turn. A full turn takes 2π divided by the absolute turn rate, in seconds.</p>
+    <p>This ideal model assumes constant speeds and no wheel slip. The view fits both paths automatically. The scale bar shows the distance between grid lines. Straight paths show eight seconds of travel.</p>
+  </details>
+</aside>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const text = (id, value) => { byId(id).textContent = value; };
+const set = (id, attrs) => {
+  for (const [key, value] of Object.entries(attrs)) byId(id).setAttribute(key, value);
+};
+const tau = 2 * Math.PI;
+const fmt = x => String(Number(x.toFixed(2)));
+let current, saved = null, view, elapsed = 0, running = false, frame, previous;
+
+function motion(v, w) {
+  const radius = w ? v / Math.abs(w) : null;
+  const duration = w ? tau / Math.abs(w) : 8;
+  const bounds = w ? [-radius, radius, Math.min(0, 2*v/w), Math.max(0, 2*v/w)]
+                   : [0, v * duration, 0, 0];
+  return {v, w, radius, duration, bounds};
+}
+
+// The robot starts at the origin facing east. Angles increase anticlockwise.
+function pose({v, w}, t) {
+  if (w === 0) return [v * t, 0, 0];
+  const a = w * t;
+  return [v / w * Math.sin(a), v / w * (1 - Math.cos(a)), a];
+}
+
+function fit(paths) {
+  const [left, right, bottom, top] = [0,1,2,3].map(i =>
+    (i % 2 ? Math.max : Math.min)(...paths.map(p => p.bounds[i])));
+  const zoom = Math.min(480 / Math.max(right - left, 0.5), 332 / Math.max(top - bottom, 0.5));
+  const x = 280 - (left + right) * zoom / 2;
+  const y = 199 + (bottom + top) * zoom / 2;
+  const unit = 10 ** Math.floor(Math.log10(58 / zoom));
+  const step = unit * [1, 2, 5, 10].find(n => n * unit * zoom >= 58);
+  const gap = step * zoom;
+  let lines = "";
+  for (let i = x % gap; i < 560; i += gap) lines += 'M' + i + ' 0V430';
+  for (let i = y % gap; i < 430; i += gap) lines += 'M0 ' + i + 'H560';
+  set('grid', {d: lines});
+  set('start', {cx:x, cy:y});
+  set('bar', {d:'M18 390v7m0 -3h' + gap + 'm0 3v-7'});
+  text('scale', fmt(step) + ' m');
+  return (a,b) => [x + a * zoom, y - b * zoom];
+}
+
+function curve(p,t) {
+  if (!p || !p.v || !t) return '';
+  const count = p.w ? Math.ceil(160 * t / p.duration) : 1;
+  const points = [];
+  for (let i=0; i<=count; i++) {
+    const [x,y] = view(...pose(p,t*i/count));
+    points.push(x.toFixed(2) + ' ' + y.toFixed(2));
+  }
+  return 'M' + points.join('L');
+}
+
+function draw() {
+  const [x,y,a] = pose(current, elapsed);
+  const [u,v] = view(x,y);
+  set('robot', {transform:'translate(' + u + ' ' + v + ') rotate(' + (-a*180/Math.PI) + ')'});
+  set('trace', {d:curve(current,elapsed)});
+  text('timer', elapsed.toFixed(1) + ' s');
+}
+
+function pause() {
+  running = false;
+  cancelAnimationFrame(frame);
+  text('run', elapsed === current.duration ? 'Replay' : elapsed ? 'Resume' : 'Run');
+}
+
+function tick(now) {
+  if (!running) return;
+  elapsed = Math.min(current.duration, elapsed + Math.max(0, now - previous)/1000);
+  previous = now;
+  draw();
+  if (elapsed >= current.duration) pause();
+  else frame = requestAnimationFrame(tick);
+}
+
+function update() {
+  const v = Number(byId('speed').value), w = Number(byId('turn').value);
+  current = motion(v,w);
+  elapsed = 0;
+  pause();
+  view = fit(saved ? [current,saved] : [current]);
+  text('v', fmt(v) + ' m/s');
+  text('w', fmt(w) + ' rad/s');
+  text('radius', w ? fmt(current.radius) + ' m' : '—');
+  text('period', w ? fmt(current.duration) + ' s' : '—');
+  const side = w > 0 ? 'left' : 'right';
+  const label = !v && !w ? 'The robot stays still.' :
+    !w ? 'The robot travels straight for ' + fmt(v*8) + ' m in 8 seconds.' :
+    !v ? 'The robot spins ' + side + ' in place.' :
+    'The robot turns ' + side + ' in a circle ' + fmt(2*current.radius) + ' m across.';
+  text('explain', label);
+  text('description', label);
+  byId('run').disabled = !v && !w;
+  byId('keep').disabled = !saved && !v;
+  byId('comparison').hidden = !saved;
+  text('keep', saved ? 'Clear saved path' : 'Save path');
+  text('comparison', saved ? 'Saved at ' + fmt(saved.v) + ' m/s, ' + fmt(saved.w) + ' rad/s' : '');
+  set('preview', {d:curve(current,current.duration)});
+  set('reference', {d:saved ? curve(saved,saved.duration) : ''});
+  draw();
+}
+
+byId('speed').oninput = byId('turn').oninput = update;
+byId('keep').onclick = () => { saved = saved ? null : current; update(); };
+byId('reset').onclick = () => {
+  saved = null;
+  byId('speed').value = 1;
+  byId('turn').value = 0.5;
+  update();
+};
+byId('run').onclick = () => {
+  if (running) return pause();
+  if (elapsed >= current.duration) elapsed = 0;
+  running = true;
+  previous = performance.now();
+  text('run','Pause');
+  frame = requestAnimationFrame(tick);
+};
+update();
+</script>
+</body>
+</html>

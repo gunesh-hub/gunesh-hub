@@ -38,6 +38,8 @@ for turn_rate in [0.5, 1.0, 0.0, -0.5]:  # radians per second
 
 </details>
 
+**[Open the Robot Motion Lab](https://github.com/gunesh-hub/gunesh-hub/tree/main/experiments/robot-motion)** to change the speeds, compare paths and test your prediction in a browser. No Python installation needed.
+
 ## What I’m exploring
 
 - **ROS 2** · How a command sent by one program becomes motion in a simulator.
