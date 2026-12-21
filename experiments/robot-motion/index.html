@@ -17,11 +17,17 @@ figure {margin:0; background:#102b34; color:#edfdf6; display:flex; flex-directio
 figcaption,.row,.actions {display:flex; justify-content:space-between; align-items:center; gap:.6rem; flex-wrap:wrap}
 figcaption {font-size:.92rem; font-weight:600}
 #plot {display:block; width:100%; height:auto; margin:auto 0}
-#timer,.number,output {font-variant-numeric:tabular-nums}
+#timer,.number,output,.key {font-variant-numeric:tabular-nums}
 #timer {color:#9ed7d1}
-.key {display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.1rem; color:#d9eae9; font-size:.88rem}
-.key span::before {content:""; display:inline-block; width:22px; margin:0 .45rem .25rem 0; border-top:3px solid #69edcf}
-.key #comparison::before {border-top:3px dashed #ffbf74}
+.key {color:#d9eae9; font-size:.88rem; container-type:inline-size}
+.key .row {gap:.1rem .6rem; margin-top:.4rem}
+.key .row[hidden] {display:none}
+.key .row span:first-child::before {content:""; display:inline-block; width:22px; margin:0 .45rem .25rem 0; border-top:3px solid #69edcf}
+#comparison {color:#ffbf74}
+#comparison span:first-child::before {border-top:3px dashed}
+@container (max-width:380px) {
+  #comparison span:last-child {width:100%; padding-left:calc(22px + .45rem)}
+}
 section {padding:clamp(18px,3vw,32px); min-width:0}
 label,summary {font-weight:650}
 output {font-weight:700; color:#006b5d}
@@ -36,6 +42,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible {outline:3px soli
 #run {flex:1; background:#006e5c; color:white; border-color:transparent}
 #run:hover {background:#005b4c}
 #keep {flex-grow:1}
+#jump {width:100%; margin-top:.6rem}
 #reset {padding-inline:4px; border:none; margin-top:4px; font-size:.87rem; text-decoration:underline}
 aside {padding:1.3rem 0 0; max-width:78ch}
 aside p {margin-bottom:.6rem}
@@ -50,17 +57,22 @@ summary {cursor:pointer; color:#006b5d; padding:.4rem 0}
   Gunesh &nbsp;/&nbsp; Robotics experiments
 </header>
 <h1>Robot Motion Lab</h1>
-<p>What happens to the path if you double the turn rate? Save a path, change one speed, then compare.</p>
+<p>Can two robots follow the same circle at different speeds? Save a path, double both speeds, then press Run.</p>
 <div class="experiment">
   <figure>
     <figcaption><span>Top view</span><span id="timer">0.0 s</span></figcaption>
     <svg id="plot" role="img" viewBox="0 0 560 430" aria-labelledby="description">
       <title id="description">Predicted robot path</title>
       <path id="grid" fill="none" stroke="#25444d" stroke-width="1"/>
-      <path id="reference" fill="none" stroke="#ffbf74" stroke-width="3" stroke-dasharray="9 7"/>
       <path id="preview" fill="none" stroke="#69edcf" stroke-width="3.5" opacity=".75"/>
       <path id="trace" fill="none" stroke="#99ffe2" stroke-width="5" stroke-linecap="round"/>
+      <path id="reference" fill="none" stroke="#ffbf74" stroke-width="3" stroke-dasharray="9 7"/>
       <circle id="start" r="5" fill="#fff"/>
+      <g id="savedRobot" visibility="hidden">
+        <circle r="26" fill="none" stroke="#102b34" stroke-width="7"/>
+        <circle r="26" fill="none" stroke="#ffbf74" stroke-width="4"/>
+        <circle r="7" fill="#ffbf74" stroke="#102b34" stroke-width="2"/>
+      </g>
       <g id="robot">
         <rect x="-16" y="-16" width="32" height="32" rx="8" fill="#f8faf0" stroke="#102b34" stroke-width="2"/>
         <rect x="-11" y="-19" width="20" height="6" rx="2" fill="#91afbb"/>
@@ -70,7 +82,10 @@ summary {cursor:pointer; color:#006b5d; padding:.4rem 0}
       <path id="bar" fill="none" stroke="#bfdad9" stroke-width="2"/>
       <text id="scale" fill="#d4e6e6" font-size="16" y="418" x="18"></text>
     </svg>
-    <div class="key"><span>Current path</span><span id="comparison" hidden></span></div>
+    <div class="key">
+      <div class="row"><span>Current path</span><span id="progress"></span></div>
+      <div class="row" id="comparison" hidden><span id="savedLabel"></span><span id="savedProgress"></span></div>
+    </div>
   </figure>
   <section aria-label="Motion controls">
     <div class="row"><label for="speed">Forward speed</label><output id="v" for="speed"></output></div>
@@ -87,6 +102,7 @@ summary {cursor:pointer; color:#006b5d; padding:.4rem 0}
       <button id="run">Run</button>
       <button id="keep">Save path</button>
     </div>
+    <button id="jump" hidden>Jump to first finish</button>
     <button id="reset">Reset experiment</button>
   </section>
 </div>
@@ -111,7 +127,7 @@ let current, saved = null, view, elapsed = 0, running = false, frame, previous;
 
 function motion(v, w) {
   const radius = w ? v / Math.abs(w) : null;
-  const duration = w ? tau / Math.abs(w) : 8;
+  const duration = w ? tau / Math.abs(w) : (v ? 8 : 0);
   const bounds = w ? [-radius, radius, Math.min(0, 2*v/w), Math.max(0, 2*v/w)]
                    : [0, v * duration, 0, 0];
   return {v, w, radius, duration, bounds};
@@ -154,26 +170,44 @@ function curve(p,t) {
   return 'M' + points.join('L');
 }
 
+// Both robots share one clock. Each stops at the end of its own preview.
+function endTime() {
+  return saved ? Math.max(current.duration, saved.duration) : current.duration;
+}
+
+function progress({duration}) {
+  if (!duration) return 'Stationary';
+  if (elapsed >= duration) return 'Finished at ' + fmt(duration) + ' s';
+  return Math.floor(100 * (elapsed / duration)) + '% of ' + fmt(duration) + ' s';
+}
+
 function draw() {
-  const [x,y,a] = pose(current, elapsed);
+  const t = Math.min(elapsed, current.duration);
+  const [x,y,a] = pose(current, t);
   const [u,v] = view(x,y);
   set('robot', {transform:'translate(' + u + ' ' + v + ') rotate(' + (-a*180/Math.PI) + ')'});
-  set('trace', {d:curve(current,elapsed)});
-  text('timer', elapsed.toFixed(1) + ' s');
+  set('trace', {d:curve(current,t)});
+  text('progress', progress(current));
+  if (saved) {
+    const [sx,sy] = view(...pose(saved, Math.min(elapsed, saved.duration)));
+    set('savedRobot', {transform:'translate(' + sx + ' ' + sy + ')'});
+    text('savedProgress', progress(saved));
+  }
+  text('timer', elapsed.toFixed(2) + ' s');
 }
 
 function pause() {
   running = false;
   cancelAnimationFrame(frame);
-  text('run', elapsed === current.duration ? 'Replay' : elapsed ? 'Resume' : 'Run');
+  text('run', !elapsed ? 'Run' : elapsed === endTime() ? 'Replay' : 'Resume');
 }
 
 function tick(now) {
   if (!running) return;
-  elapsed = Math.min(current.duration, elapsed + Math.max(0, now - previous)/1000);
+  elapsed = Math.min(endTime(), elapsed + Math.max(0, now - previous)/1000);
   previous = now;
   draw();
-  if (elapsed >= current.duration) pause();
+  if (elapsed >= endTime()) pause();
   else frame = requestAnimationFrame(tick);
 }
 
@@ -193,12 +227,14 @@ function update() {
     !v ? 'The robot spins ' + side + ' in place.' :
     'The robot turns ' + side + ' in a circle ' + fmt(2*current.radius) + ' m across.';
   text('explain', label);
-  text('description', label);
-  byId('run').disabled = !v && !w;
+  text('description', label + (saved ? ' The orange ring tracks the saved robot.' : ''));
+  byId('run').disabled = !endTime();
   byId('keep').disabled = !saved && !v;
   byId('comparison').hidden = !saved;
+  set('savedRobot', {visibility:saved ? 'visible' : 'hidden'});
+  byId('jump').hidden = !saved || !current.duration || current.duration === saved.duration;
   text('keep', saved ? 'Clear saved path' : 'Save path');
-  text('comparison', saved ? 'Saved at ' + fmt(saved.v) + ' m/s, ' + fmt(saved.w) + ' rad/s' : '');
+  text('savedLabel', saved ? 'Saved at ' + fmt(saved.v) + ' m/s, ' + fmt(saved.w) + ' rad/s' : '');
   set('preview', {d:curve(current,current.duration)});
   set('reference', {d:saved ? curve(saved,saved.duration) : ''});
   draw();
@@ -206,6 +242,11 @@ function update() {
 
 byId('speed').oninput = byId('turn').oninput = update;
 byId('keep').onclick = () => { saved = saved ? null : current; update(); };
+byId('jump').onclick = () => {
+  elapsed = Math.min(current.duration, saved.duration);
+  pause();
+  draw();
+};
 byId('reset').onclick = () => {
   saved = null;
   byId('speed').value = 1;
@@ -214,7 +255,7 @@ byId('reset').onclick = () => {
 };
 byId('run').onclick = () => {
   if (running) return pause();
-  if (elapsed >= current.duration) elapsed = 0;
+  if (elapsed >= endTime()) elapsed = 0;
   running = true;
   previous = performance.now();
   text('run','Pause');

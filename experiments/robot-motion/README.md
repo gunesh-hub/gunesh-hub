@@ -12,7 +12,7 @@ No installation, account or internet connection is needed once the file is saved
 
 ## Try a comparison
 
-Start at 1 m/s and 0.5 rad/s. Select **Save path**, then set the turn rate to 1 rad/s. The dashed orange line keeps your first path visible. The green line shows the new path.
+Start at 1 m/s and 0.5 rad/s. Select **Save path**, then set the turn rate to 1 rad/s. Press **Run**. Both robots start together. The orange ring follows the saved path along the dashed line. The white robot follows the green line.
 
 | Forward speed | Turn rate | Path | Time for one full turn |
 | --- | --- | --- | --- |
@@ -22,7 +22,22 @@ Start at 1 m/s and 0.5 rad/s. Select **Save path**, then set the turn rate to 1 
 | 1 m/s | 0 rad/s | 8 m straight in the preview | No turn |
 | 0 m/s | 1 rad/s | Spin in place | 6.28 s |
 
-The view fits both paths, so check the scale bar when comparing sizes. Changing either slider restarts the simulation. The saved path lasts until you clear it, reset the experiment or close or reload the page.
+Each robot stops after one full turn or eight seconds of straight travel. The clock keeps going until both finish. When the two runs have different lengths, **Jump to first finish** pauses the clock at the earlier finish time.
+
+The view fits both paths, so check the scale bar when comparing sizes. Changing either slider rewinds both robots. The saved path lasts until you clear it, reset the experiment or close or reload the page.
+
+## Same circle, different speeds
+
+1. Select **Reset experiment**, then **Save path** to keep the original 1 m/s and 0.5 rad/s settings.
+2. Double **both** speeds to 2 m/s and 1 rad/s. The paths overlap. Where will the orange ring be when the white robot returns to the start?
+3. Select **Jump to first finish** to check your prediction. Select **Resume** to watch the rest.
+
+<details>
+<summary>Check your prediction</summary>
+
+Both circles have a radius of **2 m** because 1 ÷ 0.5 and 2 ÷ 1 give the same result. The white robot finishes in **6.28 s**. In that time the saved robot turns through half a circle, so the orange ring is **4 m** from the start, directly across the diameter. It finishes at **12.57 s**.
+
+</details>
 
 ## Why it works
 
@@ -32,4 +47,16 @@ Imagine a robot on a flat surface with no wheel slip. Its forward speed stays co
 - The distance travelled during that turn is **v × 2π / |ω|** metres.
 - Dividing that distance by **2π** gives the radius **v / |ω|**.
 
-**Next challenge** — Find two different speed settings that produce the same circle but take different amounts of time. Save one path and overlay the other to check your prediction.
+**Next challenge** — Reset the experiment and save a path at 1.5 m/s and 0.75 rad/s. Can you make the white robot take three times as long as the orange ring to travel the same circle?
+
+## Optional browser test
+
+The [comparison test](./test_comparison.py) checks the markers and clock with each robot finishing first. To run it from this folder in a Python virtual environment, use
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python test_comparison.py
+```
+
+The test prints `Comparison checks passed` on success. The lab itself still runs from just the HTML file.
