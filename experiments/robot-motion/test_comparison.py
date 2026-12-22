@@ -7,12 +7,18 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-def check_comparison(page):
+def pose_readings(page, marker):
+    return tuple(page.inner_text(marker + field) for field in ("X", "Y", "Heading"))
+
+
+def open_lab(page):
     now = datetime.now(timezone.utc)
     page.clock.install(time=now)
     page.clock.pause_at(now + timedelta(seconds=10))
     page.goto(Path(__file__).with_name("index.html").resolve().as_uri())
 
+
+def check_comparison(page):
     def position(selector):
         # Read the actual SVG translation, independent of the robot's heading.
         return page.locator(selector).evaluate("""node => {
@@ -42,12 +48,15 @@ def check_comparison(page):
         assert page.inner_text("#timer") == "6.28 s"
         assert page.inner_text("#run") == "Resume"
         assert position(fast) == start
+        assert pose_readings(page, fast) == ("0 m", "0 m", "360°")
+        assert pose_readings(page, slow) == ("0 m", "4 m", "180°")
         top = page.locator("#preview").evaluate("path => Math.round(path.getBBox().y)")
         assert position(slow) == [start[0], top]  # Halfway around the circle.
 
         page.click("#run")
         page.clock.fast_forward(1000)
         assert position(fast) == start
+        assert pose_readings(page, fast) == ("0 m", "0 m", "360°")
         assert position(slow) != [start[0], top]
         page.clock.fast_forward(6000)
         assert page.inner_text("#timer") == "12.57 s"
@@ -57,9 +66,40 @@ def check_comparison(page):
         assert page.is_hidden("#savedRobot") and page.is_hidden("#jump")
 
 
+def check_poses(page):
+    # The saved robot completes one lap while the other turns 90 degrees.
+    page.click("#reset")
+    page.fill("#turn", "1")
+    page.click("#keep")
+    for sign in (1, -1):
+        page.fill("#turn", str(sign * 0.25))
+        assert pose_readings(page, "#robot") == ("0 m", "0 m", "0°")
+        page.click("#jump")
+        assert pose_readings(page, "#robot") == ("4 m", f"{sign * 4} m", f"{sign * 90}°")
+        assert pose_readings(page, "#savedRobot") == ("0 m", "0 m", "360°")
+        # SVG rotations have the opposite sign because screen y increases downwards.
+        angle = page.eval_on_selector("#robot", "node => node.transform.baseVal.getItem(1).angle")
+        assert angle == -sign * 90
+
+    page.click("#reset")
+    page.fill("#turn", "0")
+    page.click("#run")
+    page.clock.fast_forward(8000)
+    assert pose_readings(page, "#robot") == ("8 m", "0 m", "0°")
+
+    page.fill("#speed", "0")
+    page.fill("#turn", "-1")
+    page.click("#run")
+    page.clock.fast_forward(7000)
+    assert pose_readings(page, "#robot") == ("0 m", "0 m", "-360°")
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
-        check_comparison(browser.new_page(offline=True))
+        page = browser.new_page(offline=True)
+        open_lab(page)
+        check_comparison(page)
+        check_poses(page)
         browser.close()
     print("Comparison checks passed")

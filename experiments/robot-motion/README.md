@@ -39,6 +39,28 @@ Both circles have a radius of **2 m** because 1 ÷ 0.5 and 2 ÷ 1 give the same 
 
 </details>
 
+## Predict a quarter turn
+
+A robot’s **pose** tells you where it is and which way it faces. Both robots start at (0, 0) facing right. Read **x** to the right and **y** upwards in metres. Heading starts at 0° and counts left turns as positive and right turns as negative. A full turn of 360° or −360° points right again.
+
+1. Select **Reset experiment**. Keep the forward speed at 1 m/s throughout.
+2. Set the turn rate to **1 rad/s** and select **Save path**. The orange ring will act as a timer.
+3. Set the turn rate to **0.25 rad/s**. When the ring finishes one turn, how far will the white robot have turned? Predict its x, y and heading, then select **Jump to first finish**.
+4. Change the turn rate to **−0.25 rad/s**. Which readings will change sign? Jump to the first finish again.
+
+<details>
+<summary>Check both poses at 6.28 seconds</summary>
+
+| Robot | x | y | Heading |
+| --- | ---: | ---: | ---: |
+| White, turning left | 4 m | 4 m | 90° |
+| White, turning right | 4 m | −4 m | −90° |
+| Orange, in both runs | 0 m | 0 m | 360° |
+
+The white robot turns at a quarter of the ring’s rate, so it traces a quarter of a circle with a radius of 4 m. In both runs it travels about 6.28 m along the arc and ends 4 m to the right of the start. Reversing the turn mirrors the path across the x-axis, so only y and heading change sign. The grid may rescale between runs, but the readings stay in metres and degrees.
+
+</details>
+
 ## Why it works
 
 Imagine a robot on a flat surface with no wheel slip. Its forward speed stays constant and so does the rate at which its heading changes. If it travels at speed **v** and turns at a nonzero rate **ω**, then
@@ -51,7 +73,7 @@ Imagine a robot on a flat surface with no wheel slip. Its forward speed stays co
 
 ## Optional browser test
 
-The [comparison test](./test_comparison.py) checks the markers and clock with each robot finishing first. To run it from this folder in a Python virtual environment, use
+The [comparison test](./test_comparison.py) checks the markers and clock with each robot finishing first, then verifies the pose readings for left and right turns, straight travel and a spin in place. Run these commands from this folder in a Python virtual environment.
 
 ```sh
 python -m pip install playwright

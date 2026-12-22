@@ -21,12 +21,15 @@ figcaption {font-size:.92rem; font-weight:600}
 #timer {color:#9ed7d1}
 .key {color:#d9eae9; font-size:.88rem; container-type:inline-size}
 .key .row {gap:.1rem .6rem; margin-top:.4rem}
-.key .row[hidden] {display:none}
 .key .row span:first-child::before {content:""; display:inline-block; width:22px; margin:0 .45rem .25rem 0; border-top:3px solid #69edcf}
-#comparison {color:#ffbf74}
+.pose {display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:.4rem; margin:.35rem 0 0}
+.pose div {display:flex; align-items:baseline; gap:.4rem}
+.pose dd {margin:0; font-weight:650; font-size:1rem; white-space:nowrap}
+#comparison {color:#ffbf74; border-top:1px solid #38606a; margin-top:.6rem; padding-top:.15rem}
 #comparison span:first-child::before {border-top:3px dashed}
 @container (max-width:380px) {
   #comparison span:last-child {width:100%; padding-left:calc(22px + .45rem)}
+  .pose div {display:block}
 }
 section {padding:clamp(18px,3vw,32px); min-width:0}
 label,summary {font-weight:650}
@@ -72,6 +75,7 @@ summary {cursor:pointer; color:#006b5d; padding:.4rem 0}
         <circle r="26" fill="none" stroke="#102b34" stroke-width="7"/>
         <circle r="26" fill="none" stroke="#ffbf74" stroke-width="4"/>
         <circle r="7" fill="#ffbf74" stroke="#102b34" stroke-width="2"/>
+        <path d="M21 -8 32 0 21 8Z" fill="#ffbf74" stroke="#102b34" stroke-width="2" stroke-linejoin="round"/>
       </g>
       <g id="robot">
         <rect x="-16" y="-16" width="32" height="32" rx="8" fill="#f8faf0" stroke="#102b34" stroke-width="2"/>
@@ -84,7 +88,19 @@ summary {cursor:pointer; color:#006b5d; padding:.4rem 0}
     </svg>
     <div class="key">
       <div class="row"><span>Current path</span><span id="progress"></span></div>
-      <div class="row" id="comparison" hidden><span id="savedLabel"></span><span id="savedProgress"></span></div>
+      <dl class="pose" aria-label="Current robot pose">
+        <div><dt>x →</dt><dd id="robotX"></dd></div>
+        <div><dt>y ↑</dt><dd id="robotY"></dd></div>
+        <div><dt>Heading</dt><dd id="robotHeading"></dd></div>
+      </dl>
+      <div id="comparison" hidden>
+        <div class="row"><span id="savedLabel"></span><span id="savedProgress"></span></div>
+        <dl class="pose" aria-label="Saved robot pose">
+          <div><dt>x →</dt><dd id="savedRobotX"></dd></div>
+          <div><dt>y ↑</dt><dd id="savedRobotY"></dd></div>
+          <div><dt>Heading</dt><dd id="savedRobotHeading"></dd></div>
+        </dl>
+      </div>
     </div>
   </figure>
   <section aria-label="Motion controls">
@@ -107,6 +123,10 @@ summary {cursor:pointer; color:#006b5d; padding:.4rem 0}
   </section>
 </div>
 <aside>
+  <details><summary>How to read the robot’s pose</summary>
+    <p>Each robot starts at (0, 0) facing right. The x and y readings show metres from the start, with positive x to the right and positive y upwards. The arrow on each robot shows its heading.</p>
+    <p>Heading starts at 0°. It increases on left turns and decreases on right turns. Both 360° and −360° point right again. Pause to compare both robots at the same instant.</p>
+  </details>
   <p><strong>Try this.</strong> With a forward speed of 1 m/s, make the robot follow a circle with a radius of 4 m. Can you do it in both directions?</p>
   <details><summary>Check the maths</summary>
     <p>Divide the forward speed by the absolute turn rate. At 1 m/s, a turn rate of +0.25 rad/s gives a 4 m left turn. Use −0.25 rad/s for a right turn. A full turn takes 2π divided by the absolute turn rate, in seconds.</p>
@@ -181,16 +201,23 @@ function progress({duration}) {
   return Math.floor(100 * (elapsed / duration)) + '% of ' + fmt(duration) + ' s';
 }
 
+function drawRobot(id, [x,y,a]) {
+  const heading = a * 180 / Math.PI;
+  const [u,v] = view(x,y);
+  // SVG's y-axis points down. Only the drawing needs the opposite rotation.
+  set(id, {transform:'translate(' + u + ' ' + v + ') rotate(' + (-heading) + ')'});
+  text(id + 'X', fmt(x) + ' m');
+  text(id + 'Y', fmt(y) + ' m');
+  text(id + 'Heading', fmt(heading) + '°');
+}
+
 function draw() {
   const t = Math.min(elapsed, current.duration);
-  const [x,y,a] = pose(current, t);
-  const [u,v] = view(x,y);
-  set('robot', {transform:'translate(' + u + ' ' + v + ') rotate(' + (-a*180/Math.PI) + ')'});
+  drawRobot('robot', pose(current,t));
   set('trace', {d:curve(current,t)});
   text('progress', progress(current));
   if (saved) {
-    const [sx,sy] = view(...pose(saved, Math.min(elapsed, saved.duration)));
-    set('savedRobot', {transform:'translate(' + sx + ' ' + sy + ')'});
+    drawRobot('savedRobot', pose(saved, Math.min(elapsed, saved.duration)));
     text('savedProgress', progress(saved));
   }
   text('timer', elapsed.toFixed(2) + ' s');
