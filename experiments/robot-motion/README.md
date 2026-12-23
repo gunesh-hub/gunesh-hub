@@ -48,6 +48,8 @@ A robot’s **pose** tells you where it is and which way it faces. Both robots s
 3. Set the turn rate to **0.25 rad/s**. When the ring finishes one turn, how far will the white robot have turned? Predict its x, y and heading, then select **Jump to first finish**.
 4. Change the turn rate to **−0.25 rad/s**. Which readings will change sign? Jump to the first finish again.
 
+Try the [Warehouse Rover Python model](./warehouse-rover/) to reproduce both readings, then chain a turn and a straight drive. It uses only the Python standard library.
+
 <details>
 <summary>Check both poses at 6.28 seconds</summary>
 
