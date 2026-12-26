@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="920" height="496" viewBox="0 0 920 496" role="img" aria-labelledby="title desc">
+  <title id="title">Warehouse floor plan, eleven columns by seven rows</title>
+  <desc id="desc">The rover starts at A4 facing east towards dock K4. Shelves occupy
+    B2 through D3, F2 through J3, B5 through D6 and F5 through J6. North is up.</desc>
+  <defs>
+    <pattern id="floor" width="56" height="56" patternUnits="userSpaceOnUse" y="60">
+      <circle cx="28" cy="28" r="2.5" fill="#59828a"/>
+    </pattern>
+    <g id="shelf">
+      <rect x="5" y="5" width="46" height="46" rx="6" fill="#577880"/>
+      <path d="M14 17h28M14 28h28M14 39h28" stroke="#98afb0" stroke-width="3"/>
+    </g>
+    <pattern id="racks" width="56" height="56" patternUnits="userSpaceOnUse" y="60">
+      <use xlink:href="#shelf"/>
+    </pattern>
+    <g id="rover">
+      <rect x="-20" y="-20" width="40" height="40" rx="10" fill="#92f3d7"/>
+      <path d="M-10 -12 15 0 -10 12 -5 0Z" fill="#102b34"/>
+    </g>
+    <g id="dock" fill="#ffbc72">
+      <circle r="18" fill="none" stroke="#ffbc72" stroke-width="4"/>
+      <circle r="7"/>
+    </g>
+  </defs>
+  <rect width="920" height="496" rx="18" fill="#102b34"/>
+  <rect x="56" y="60" width="616" height="392" fill="url(#floor)" stroke="#70939a"/>
+  <path d="M112 60v392M168 60v392M224 60v392M280 60v392M336 60v392M392 60v392
+           M448 60v392M504 60v392M560 60v392M616 60v392
+           M56 116h616M56 172h616M56 228h616M56 284h616M56 340h616M56 396h616"
+        stroke="#345660"/>
+  <g font-family="sans-serif" font-size="20" text-anchor="middle" fill="#cce4e4">
+    <g transform="translate(0 41)">
+      <text x="84">A</text><text x="140">B</text><text x="196">C</text>
+      <text x="252">D</text><text x="308">E</text><text x="364">F</text>
+      <text x="420">G</text><text x="476">H</text><text x="532">I</text>
+      <text x="588">J</text><text x="644">K</text>
+    </g>
+    <g transform="translate(29 0)">
+      <text y="95">1</text><text y="151">2</text><text y="207">3</text>
+      <text y="263">4</text><text y="319">5</text><text y="375">6</text><text y="431">7</text>
+    </g>
+  </g>
+  <g id="shelves" fill="url(#racks)">
+    <rect x="112" y="116" width="168" height="112"/>
+    <rect x="336" y="116" width="280" height="112"/>
+    <rect x="112" y="284" width="168" height="112"/>
+    <rect x="336" y="284" width="280" height="112"/>
+  </g>
+  <use xlink:href="#rover" x="84" y="256"/>
+  <use xlink:href="#dock" x="644" y="256"/>
+  <g font-family="sans-serif" font-size="19" fill="#eef9f6">
+    <path d="M740 97V55m-12 12 12-12 12 12" stroke="#92f3d7" stroke-width="4" fill="none"/>
+    <text x="782" y="84">North</text>
+    <use xlink:href="#rover" x="740" y="170"/>
+    <text x="782" y="177">Start A4</text>
+    <use xlink:href="#dock" x="740" y="244"/>
+    <text x="782" y="251">Dock K4</text>
+    <use xlink:href="#shelf" x="712" y="290"/>
+    <text x="782" y="325">Shelf</text>
+    <path d="M712 401v18m0-9h56m0-9v18" stroke="#cce4e4" stroke-width="2" fill="none"/>
+    <text x="782" y="417">1 metre</text>
+  </g>
+</svg>
