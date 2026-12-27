@@ -1,5 +1,7 @@
 # Warehouse Rover · Motion and maps in Python
 
+[Run a delivery](#run-a-delivery) to see how the same route can end at the dock or stop four metres from the start.
+
 ## Explore the warehouse
 
 The simulated rover starts at **A4 facing east**. Its dock is **K4**. Before running the example, predict what happens if the rover turns north and drives one metre from A4. What changes if it starts one cell farther east at B4?
@@ -43,6 +45,47 @@ print(rover.cell, centre(rover.cell), rover.moves)  # A3 (0, 1) 3
 ```
 
 The rover travelled 3 m but ended just 1 m from its start. Which two moves cancelled each other out?
+
+## Run a delivery
+
+The rover plans a trip from A4 to K4 while row 4 is clear. In the second run, a crate appears at F4 just after the fourth move. The sensor can see only one cell ahead. **Where should the rover stop?**
+
+Use Python 3.8 or newer in this directory. If downloading individual files, save [delivery.py](./delivery.py), [planner.py](./planner.py), [warehouse.py](./warehouse.py) and [motion.py](./motion.py) together. Run the demo offline with no extra packages.
+
+```sh
+python delivery.py
+```
+
+<details>
+<summary>Check both runs</summary>
+
+```text
+A* route: A4 B4 C4 D4 E4 F4 G4 H4 I4 J4 K4
+Clear: Arrived at K4 after 10 moves
+Blocked: Stopped at E4 after 4 moves
+Sensor detected F4 one cell ahead
+```
+
+The route lists 11 cells including the start, so it takes 10 moves. The rover turns at cell centres at 1 rad/s and travels at 1 m/s. Each turn takes time but adds no distance. Before each metre of travel, the simulation checks the cell in front. At E4 the sensor detects the crate, so the rover stays at (4 m, 0 m). This model assumes an instantaneous stop at the cell centre.
+
+</details>
+
+### Why A* chooses this route
+
+A* gives each candidate a score equal to **moves already taken + estimated moves remaining**. The estimate is the Manhattan distance, the sum of horizontal and vertical gaps in cells. One move can close at most one unit of that gap. From A4 to K4 the gap is 10 and the open aisle achieves it.
+
+Now try a different pair in a Python shell. Can the rover close a four-cell gap in four moves when a shelf is in the way?
+
+```python
+from planner import manhattan, plan
+
+route = plan("A2", "E2")
+print(manhattan("A2", "E2"), len(route) - 1)  # 4 6
+```
+
+The rover must leave row 2 and come back. Those two extra moves explain why the estimate can be lower than the true cost.
+
+To verify the results, put [test_planner.py](./test_planner.py) and [test_delivery.py](./test_delivery.py) alongside the four demo files. Run `python -m unittest -v test_planner test_delivery`. The planner tests compare A* with breadth-first search for all 45 × 45 start and goal pairs. The delivery tests check turns, travel and the sensor stop.
 
 ## Simulate continuous motion
 
