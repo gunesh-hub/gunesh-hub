@@ -3,7 +3,7 @@
 import math
 import unittest
 
-from delivery import closing_aisle, drive, sense_ahead
+from delivery import closing_aisle, drive, replan, sense_ahead
 from planner import plan
 from warehouse import DOCK, FLOOR, Rover, centre
 
@@ -76,6 +76,49 @@ class DeliveryTests(unittest.TestCase):
         steps = list(drive(["A4", "A3"], obstacles_at=lambda moves: {"A3"}))
         self.assertEqual([s.event for s in steps], ["start", "turn", "stop"])
         self.assertEqual(steps[-1].rover, Rover("A4", "N", 0))
+
+    def test_detour_continues_from_sensor_stop(self):
+        stop = list(drive(plan(), obstacles_at=closing_aisle))[-1]
+        decision, *steps = replan(stop)
+        self.assertEqual(decision.event, "replan")
+        self.assertEqual(decision.rover, stop.rover)
+        self.assertEqual(decision.pose, stop.pose)
+        self.assertEqual(decision.seconds, stop.seconds)
+
+        moves = [s for s in steps if s.event == "move"]
+        self.assertEqual(len(moves), 12)
+        self.assertEqual(decision.route, ("E4",) + tuple(s.rover.cell for s in moves))
+        self.assertEqual([s.rover.moves for s in moves], list(range(5, 17)))
+        self.assertNotIn("F4", decision.route)
+        self.assertTrue({"F1", "F7"}.intersection(decision.route))
+        for step in steps:
+            x, y = centre(step.rover.cell)
+            self.assertAlmostEqual(step.pose.x_m, x)
+            self.assertAlmostEqual(step.pose.y_m, y)
+        self.assertEqual(steps[-1].rover.cell, DOCK)
+        # Three quarter turns at 1 rad/s, plus 16 metres at 1 m/s.
+        self.assertAlmostEqual(steps[-1].seconds, 16 + 3 * math.pi / 2)
+
+    def test_each_outer_aisle_can_carry_the_detour(self):
+        stop = list(drive(plan(), obstacles_at=closing_aisle))[-1]
+        for closed, crossing in [("F1", "F7"), ("F7", "F1")]:
+            with self.subTest(closed=closed):
+                steps = list(replan(stop, map_update={closed}))
+                cells = [s.rover.cell for s in steps]
+                self.assertIn(crossing, cells)
+                self.assertNotIn(closed, cells)
+                self.assertNotIn("F4", cells)
+                self.assertEqual((cells[-1], steps[-1].rover.moves), (DOCK, 16))
+
+    def test_sealed_map_stays_at_e4_without_a_sensor_trigger(self):
+        arrival = next(s for s in drive(plan()) if s.rover.moves == 4)
+        self.assertIsNone(arrival.obstacle)
+        steps = list(replan(arrival, map_update={"F1", "F4", "F7"}))
+        self.assertEqual([s.event for s in steps], ["no_route"])
+        self.assertEqual(steps[0].rover, Rover("E4", "E", 4))
+        self.assertEqual(steps[0].pose, arrival.pose)
+        self.assertEqual(steps[0].seconds, 4)
+        self.assertEqual(steps[0].route, ())
 
 
 if __name__ == "__main__":

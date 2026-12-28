@@ -1,6 +1,6 @@
 # Warehouse Rover · Motion and maps in Python
 
-[Run a delivery](#run-a-delivery) to see how the same route can end at the dock or stop four metres from the start.
+[Run a delivery](#run-a-delivery) and [compare two decisions at E4](#replan-at-e4). When can the rover drive around a crate, and when must it stay put?
 
 ## Explore the warehouse
 
@@ -57,18 +57,41 @@ python delivery.py
 ```
 
 <details>
-<summary>Check both runs</summary>
+<summary>Check the delivery and the two decisions at E4</summary>
 
 ```text
 A* route: A4 B4 C4 D4 E4 F4 G4 H4 I4 J4 K4
 Clear: Arrived at K4 after 10 moves
 Blocked: Stopped at E4 after 4 moves
 Sensor detected F4 one cell ahead
+Detour: 12 more moves to K4 (16 total)
+Sealed: No route from E4 (4 total)
 ```
 
 The route lists 11 cells including the start, so it takes 10 moves. The rover turns at cell centres at 1 rad/s and travels at 1 m/s. Each turn takes time but adds no distance. Before each metre of travel, the simulation checks the cell in front. At E4 the sensor detects the crate, so the rover stays at (4 m, 0 m). This model assumes an instantaneous stop at the cell centre.
 
 </details>
+
+### Replan at E4
+
+Trace column F on the floor plan. Shelves leave just three crossings open at F1, F4 and F7.
+
+- **Sensor stop.** The rover detects the crate at F4. A* starts again from E4. Either outer aisle takes 3 moves to reach, 6 moves east to column K and 3 moves back to row 4. That gives **4 + 12 = 16 moves**. The turns take time but add no moves.
+- **Map update.** In a separate run, the rover receives a map closing F1, F4 and F7 as it reaches E4. The one-cell sensor cannot see those distant crossings. With all three closed, A* returns no route. The rover stays at E4 after **4 moves**.
+
+Try closing F1 as well as the detected F4. Which crossing does the rover use? Run this in a Python shell from the same folder.
+
+```python
+from delivery import closing_aisle, drive, replan
+from planner import plan
+
+stop = list(drive(plan(), obstacles_at=closing_aisle))[-1]
+steps = list(replan(stop, map_update={"F1"}))
+print(steps[0].event, " ".join(steps[0].route))
+print(steps[-1].rover.moves)
+```
+
+Expect the route to include **F7** and the counter to read **16**. Change `{"F1"}` to `{"F7"}` to force the other detour. Try `{"F1", "F7"}` to see `no_route` and **4**. Each call to `replan` keeps the original pose, clock and move count. It assumes the reported closures stay fixed for the rest of that trip.
 
 ### Why A* chooses this route
 
@@ -85,7 +108,7 @@ print(manhattan("A2", "E2"), len(route) - 1)  # 4 6
 
 The rover must leave row 2 and come back. Those two extra moves explain why the estimate can be lower than the true cost.
 
-To verify the results, put [test_planner.py](./test_planner.py) and [test_delivery.py](./test_delivery.py) alongside the four demo files. Run `python -m unittest -v test_planner test_delivery`. The planner tests compare A* with breadth-first search for all 45 × 45 start and goal pairs. The delivery tests check turns, travel and the sensor stop.
+To verify the results, put [test_planner.py](./test_planner.py) and [test_delivery.py](./test_delivery.py) alongside the four demo files. Run `python -m unittest -v test_planner test_delivery`. The planner tests compare A* with breadth-first search for all 45 × 45 start and goal pairs. The delivery tests check turns, travel, the sensor stop, both detours and the sealed map.
 
 ## Simulate continuous motion
 
