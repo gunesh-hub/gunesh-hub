@@ -1,0 +1,151 @@
+{
+  "events": [
+    {
+      "cell": "A4",
+      "event": "start",
+      "facing": "E",
+      "moves": 0,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 0.0,
+        "y_m": 0.0
+      },
+      "route": [
+        "A4",
+        "B4",
+        "C4",
+        "D4",
+        "E4",
+        "F4",
+        "G4",
+        "H4",
+        "I4",
+        "J4",
+        "K4"
+      ],
+      "seconds": 0.0
+    },
+    {
+      "cell": "B4",
+      "event": "move",
+      "facing": "E",
+      "moves": 1,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 1.0,
+        "y_m": 0.0
+      },
+      "seconds": 1.0
+    },
+    {
+      "cell": "C4",
+      "event": "move",
+      "facing": "E",
+      "moves": 2,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 2.0,
+        "y_m": 0.0
+      },
+      "seconds": 2.0
+    },
+    {
+      "cell": "D4",
+      "event": "move",
+      "facing": "E",
+      "moves": 3,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 3.0,
+        "y_m": 0.0
+      },
+      "seconds": 3.0
+    },
+    {
+      "cell": "E4",
+      "event": "move",
+      "facing": "E",
+      "moves": 4,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 4.0,
+        "y_m": 0.0
+      },
+      "seconds": 4.0
+    },
+    {
+      "cell": "F4",
+      "event": "move",
+      "facing": "E",
+      "moves": 5,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 5.0,
+        "y_m": 0.0
+      },
+      "seconds": 5.0
+    },
+    {
+      "cell": "G4",
+      "event": "move",
+      "facing": "E",
+      "moves": 6,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 6.0,
+        "y_m": 0.0
+      },
+      "seconds": 6.0
+    },
+    {
+      "cell": "H4",
+      "event": "move",
+      "facing": "E",
+      "moves": 7,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 7.0,
+        "y_m": 0.0
+      },
+      "seconds": 7.0
+    },
+    {
+      "cell": "I4",
+      "event": "move",
+      "facing": "E",
+      "moves": 8,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 8.0,
+        "y_m": 0.0
+      },
+      "seconds": 8.0
+    },
+    {
+      "cell": "J4",
+      "event": "move",
+      "facing": "E",
+      "moves": 9,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 9.0,
+        "y_m": 0.0
+      },
+      "seconds": 9.0
+    },
+    {
+      "cell": "K4",
+      "event": "move",
+      "facing": "E",
+      "moves": 10,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 10.0,
+        "y_m": 0.0
+      },
+      "seconds": 10.0
+    }
+  ],
+  "mission": "clear",
+  "version": 1
+}

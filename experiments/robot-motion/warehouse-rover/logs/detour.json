@@ -1,0 +1,301 @@
+{
+  "events": [
+    {
+      "cell": "A4",
+      "event": "start",
+      "facing": "E",
+      "moves": 0,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 0.0,
+        "y_m": 0.0
+      },
+      "route": [
+        "A4",
+        "B4",
+        "C4",
+        "D4",
+        "E4",
+        "F4",
+        "G4",
+        "H4",
+        "I4",
+        "J4",
+        "K4"
+      ],
+      "seconds": 0.0
+    },
+    {
+      "cell": "B4",
+      "event": "move",
+      "facing": "E",
+      "moves": 1,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 1.0,
+        "y_m": 0.0
+      },
+      "seconds": 1.0
+    },
+    {
+      "cell": "C4",
+      "event": "move",
+      "facing": "E",
+      "moves": 2,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 2.0,
+        "y_m": 0.0
+      },
+      "seconds": 2.0
+    },
+    {
+      "cell": "D4",
+      "event": "move",
+      "facing": "E",
+      "moves": 3,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 3.0,
+        "y_m": 0.0
+      },
+      "seconds": 3.0
+    },
+    {
+      "cell": "E4",
+      "event": "move",
+      "facing": "E",
+      "moves": 4,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 4.0,
+        "y_m": 0.0
+      },
+      "seconds": 4.0
+    },
+    {
+      "cell": "E4",
+      "closed": [
+        "F4"
+      ],
+      "event": "stop",
+      "facing": "E",
+      "moves": 4,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 4.0,
+        "y_m": 0.0
+      },
+      "seconds": 4.0
+    },
+    {
+      "cell": "E4",
+      "event": "replan",
+      "facing": "E",
+      "moves": 4,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 4.0,
+        "y_m": 0.0
+      },
+      "route": [
+        "E4",
+        "E3",
+        "E2",
+        "E1",
+        "F1",
+        "G1",
+        "H1",
+        "I1",
+        "J1",
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ],
+      "seconds": 4.0
+    },
+    {
+      "cell": "E4",
+      "event": "turn",
+      "facing": "N",
+      "moves": 4,
+      "pose": {
+        "heading_rad": 1.570796327,
+        "x_m": 4.0,
+        "y_m": 0.0
+      },
+      "seconds": 5.570796327
+    },
+    {
+      "cell": "E3",
+      "event": "move",
+      "facing": "N",
+      "moves": 5,
+      "pose": {
+        "heading_rad": 1.570796327,
+        "x_m": 4.0,
+        "y_m": 1.0
+      },
+      "seconds": 6.570796327
+    },
+    {
+      "cell": "E2",
+      "event": "move",
+      "facing": "N",
+      "moves": 6,
+      "pose": {
+        "heading_rad": 1.570796327,
+        "x_m": 4.0,
+        "y_m": 2.0
+      },
+      "seconds": 7.570796327
+    },
+    {
+      "cell": "E1",
+      "event": "move",
+      "facing": "N",
+      "moves": 7,
+      "pose": {
+        "heading_rad": 1.570796327,
+        "x_m": 4.0,
+        "y_m": 3.0
+      },
+      "seconds": 8.570796327
+    },
+    {
+      "cell": "E1",
+      "event": "turn",
+      "facing": "E",
+      "moves": 7,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 4.0,
+        "y_m": 3.0
+      },
+      "seconds": 10.141592654
+    },
+    {
+      "cell": "F1",
+      "event": "move",
+      "facing": "E",
+      "moves": 8,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 5.0,
+        "y_m": 3.0
+      },
+      "seconds": 11.141592654
+    },
+    {
+      "cell": "G1",
+      "event": "move",
+      "facing": "E",
+      "moves": 9,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 6.0,
+        "y_m": 3.0
+      },
+      "seconds": 12.141592654
+    },
+    {
+      "cell": "H1",
+      "event": "move",
+      "facing": "E",
+      "moves": 10,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 7.0,
+        "y_m": 3.0
+      },
+      "seconds": 13.141592654
+    },
+    {
+      "cell": "I1",
+      "event": "move",
+      "facing": "E",
+      "moves": 11,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 8.0,
+        "y_m": 3.0
+      },
+      "seconds": 14.141592654
+    },
+    {
+      "cell": "J1",
+      "event": "move",
+      "facing": "E",
+      "moves": 12,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 9.0,
+        "y_m": 3.0
+      },
+      "seconds": 15.141592654
+    },
+    {
+      "cell": "K1",
+      "event": "move",
+      "facing": "E",
+      "moves": 13,
+      "pose": {
+        "heading_rad": 0.0,
+        "x_m": 10.0,
+        "y_m": 3.0
+      },
+      "seconds": 16.141592654
+    },
+    {
+      "cell": "K1",
+      "event": "turn",
+      "facing": "S",
+      "moves": 13,
+      "pose": {
+        "heading_rad": -1.570796327,
+        "x_m": 10.0,
+        "y_m": 3.0
+      },
+      "seconds": 17.71238898
+    },
+    {
+      "cell": "K2",
+      "event": "move",
+      "facing": "S",
+      "moves": 14,
+      "pose": {
+        "heading_rad": -1.570796327,
+        "x_m": 10.0,
+        "y_m": 2.0
+      },
+      "seconds": 18.71238898
+    },
+    {
+      "cell": "K3",
+      "event": "move",
+      "facing": "S",
+      "moves": 15,
+      "pose": {
+        "heading_rad": -1.570796327,
+        "x_m": 10.0,
+        "y_m": 1.0
+      },
+      "seconds": 19.71238898
+    },
+    {
+      "cell": "K4",
+      "event": "move",
+      "facing": "S",
+      "moves": 16,
+      "pose": {
+        "heading_rad": -1.570796327,
+        "x_m": 10.0,
+        "y_m": 0.0
+      },
+      "seconds": 20.71238898
+    }
+  ],
+  "mission": "detour",
+  "version": 1
+}

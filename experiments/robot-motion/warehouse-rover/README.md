@@ -1,6 +1,6 @@
 # Warehouse Rover · Motion and maps in Python
 
-[Run a delivery](#run-a-delivery) and [compare two decisions at E4](#replan-at-e4). When can the rover drive around a crate, and when must it stay put?
+[Run a delivery](#run-a-delivery) and [compare two decisions at E4](#replan-at-e4). Then [replay the mission](#record-and-replay-a-mission) to see why three events can happen at the same instant.
 
 ## Explore the warehouse
 
@@ -109,6 +109,61 @@ print(manhattan("A2", "E2"), len(route) - 1)  # 4 6
 The rover must leave row 2 and come back. Those two extra moves explain why the estimate can be lower than the true cost.
 
 To verify the results, put [test_planner.py](./test_planner.py) and [test_delivery.py](./test_delivery.py) alongside the four demo files. Run `python -m unittest -v test_planner test_delivery`. The planner tests compare A* with breadth-first search for all 45 × 45 start and goal pairs. The delivery tests check turns, travel, the sensor stop, both detours and the sealed map.
+
+## Record and replay a mission
+
+**What happens at exactly 4 seconds?** Put [mission_log.py](./mission_log.py) beside the four [delivery files](#run-a-delivery). From that folder, record a simulated trip and replay the saved JSON offline.
+
+```sh
+python mission_log.py record detour detour.json
+python mission_log.py replay detour.json
+```
+
+The recorder creates a new file. If that name already exists, choose another name for both commands. Look for these three consecutive lines in the replay.
+
+```text
+ 4.000 s  E4  move
+ 4.000 s  E4  stop  closed F4
+ 4.000 s  E4  replan  E4 E3 E2 E1 F1 G1 H1 I1 J1 K1 K2 K3 K4
+```
+
+The rover arrives at E4, detects F4 and replaces the route. Sensing and planning take zero simulated time. The next turn takes about 1.571 seconds. **Keep events in array order.** Using the timestamp as a dictionary key would overwrite the first two events and hide the stop.
+
+Open the saved examples below or try each mission name with a fresh filename. Times include turns.
+
+| Mission | Events | Final cell | Moves | Simulated time |
+| --- | ---: | --- | ---: | ---: |
+| [`clear`](./logs/clear.json) | 11 | K4 | 10 | 10.000 s |
+| [`detour`](./logs/detour.json) | 22 | K4 | 16 | 20.712 s |
+| [`sealed`](./logs/sealed.json) | 7 | E4 | 4 | 4.000 s |
+
+### Read the JSON
+
+Version 1 stores a mission name and an ordered `events` array. Each event records simulated `seconds`, the event name, cell, facing, move count and pose in metres and radians. The recorder rounds readings to nine decimal places. There are no wall-clock timestamps.
+
+- `start` and `replan` supply a route including the current cell. Each `move` consumes one edge. A `turn` keeps the same cell.
+- `stop` reports the sensor reading in `closed`. In the sealed mission, `map_update` reports all three closures instead. Both invalidate the old route. A `no_route` event ends the trip in place.
+
+Replay follows the recorded decisions without running A* again. It checks each pose and time against the grid and motion rules, then returns one frame per event with the remaining route and known closures. Try this in a Python shell after recording the detour.
+
+```python
+import json
+from pathlib import Path
+from mission_log import replay
+
+frames = replay(json.loads(Path("detour.json").read_text(encoding="utf-8")))
+for frame in frames:
+    if frame["seconds"] == 4:
+        print(frame["event"], frame["closed"], frame["route"][:2])
+```
+
+```text
+move [] ['E4', 'F4']
+stop ['F4'] []
+replan ['F4'] ['E4', 'E3']
+```
+
+To compare each replayed frame with the live simulation, save [test_mission_log.py](./test_mission_log.py) in the same folder and run `python -m unittest -v test_mission_log`.
 
 ## Simulate continuous motion
 
