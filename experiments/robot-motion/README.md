@@ -10,6 +10,8 @@
 
 No installation, account or internet connection is needed once the file is saved. The lab simulates motion without connecting to a physical robot.
 
+Want to see the robot navigate a warehouse? [Replay a delivery offline](./warehouse-rover/README.md#inspect-the-detour-offline) and inspect the moment a crate blocks the route.
+
 ## Try a comparison
 
 Start at 1 m/s and 0.5 rad/s. Select **Save path**, then set the turn rate to 1 rad/s. Press **Run**. Both robots start together. The orange ring follows the saved path along the dashed line. The white robot follows the green line.

@@ -2,6 +2,23 @@
 
 [Run a delivery](#run-a-delivery) and [compare two decisions at E4](#replan-at-e4). Then [replay the mission](#record-and-replay-a-mission) to see why three events can happen at the same instant.
 
+## Inspect the detour offline
+
+1. Open [dashboard.html](./dashboard.html) on GitHub, select **Download raw file** and open the saved HTML in a browser. The file includes the [simulated detour log](./logs/detour.json). It needs no server, internet connection or Python installation.
+2. Press **Play**. Use **Pause** at any time, or let the replay pause automatically at **E4**. The red crate occupies F4. The solid blue line shows the four metres already travelled.
+3. Predict which way the rover will turn. Select **Back** once and then **Step** twice. Watch the dashed green route and the simulated clock.
+
+<details>
+<summary>Why did the route change without the clock moving?</summary>
+
+The rover arrives, detects the crate and replans at **4.000 s**. The sensor stop cancels the straight route. The next event reveals a 12-move detour through F1. Step again to turn north. The clock advances to **5.571 s**, but the move count stays at four.
+
+</details>
+
+Press **Play** again to reach K4. Expect **16 moves** and **20.712 s** including three turns. The slider advances by event, so equal timestamps stay separate. **Jump to sensor stop** returns directly to the detection. **Reset** clears the trail and restores the initial plan.
+
+To check the dashboard from a full project copy, follow the [browser test setup](../README.md#optional-browser-test) to install Playwright and Chromium, then run `python test_dashboard.py` from this folder. The [test](./test_dashboard.py) compares all 22 browser frames with Python replay, checks the embedded log against the JSON file and exercises the controls offline.
+
 ## Explore the warehouse
 
 The simulated rover starts at **A4 facing east**. Its dock is **K4**. Before running the example, predict what happens if the rover turns north and drives one metre from A4. What changes if it starts one cell farther east at B4?
