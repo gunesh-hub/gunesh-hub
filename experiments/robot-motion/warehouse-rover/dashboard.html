@@ -85,7 +85,8 @@ h2 { font-size: 17px; letter-spacing: -.02em }
 .info h2 { font-size: 25px; margin-bottom: 4px; line-height: 1.25 }
 .info p { color: var(--muted); font-size: 15px }
 #message { min-height: 109px }
-.info[data-event="stop"] #title { color: var(--red) }
+.info[data-event="stop"] #title, .info[data-event="map_update"] #title,
+.info[data-event="no_route"] #title { color: var(--red) }
 .info[data-event="replan"] #title, .info[data-event="finish"] #title { color: var(--mint) }
 dl {
   display: grid;
@@ -130,17 +131,62 @@ button:disabled { opacity: .45; cursor: default }
 .scrub { display: flex; align-items: center; flex: 1; gap: 18px }
 #seek { margin: 0; flex: 1; min-width: 0; height: 36px; accent-color: var(--mint); cursor: pointer }
 #count { color: var(--muted); white-space: nowrap }
+#results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+#results button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  padding: 11px 16px;
+  gap: 4px;
+  background: var(--panel);
+  border-radius: 14px;
+  text-align: left;
+}
+#results [aria-pressed="true"] {
+  border-color: var(--mint);
+  background: #123339;
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+.name { font-size: 17px; display: flex; align-items: center; gap: 8px }
+.name::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+}
+[aria-pressed="true"] .name::before { background: var(--mint); border-color: var(--mint) }
+.result { justify-self: end; color: var(--mint); font-size: 13px }
+.unreached { color: var(--amber) }
+.stats {
+  grid-column: 1 / -1;
+  color: #c8d9e6;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
 footer { margin-top: 14px; color: var(--muted); font-size: 13px; text-align: center }
-@media (min-width: 761px) and (max-height: 800px) {
+@media (min-width: 761px) and (max-height: 900px) {
   main { padding-block: 14px }
   header { margin-bottom: 12px }
   .floor { padding-block: 10px }
+  #map { max-width: clamp(490px, 100vh - 135px, 670px) }
+  #results { margin-bottom: 12px }
+  .layout { row-gap: 12px }
   .info { padding-block: 15px; gap: 11px }
   dl { padding-block: 13px; row-gap: 14px }
   .controls { padding-block: 10px }
 }
 @media (max-width: 920px) {
   #map text { font-size: 20px }
+  #results button { padding: 10px }
+  .stats { font-size: 12px }
   .layout { grid-template-columns: minmax(0, 1fr) 280px; gap: 12px }
   .info, .floor, .controls { padding: 14px }
   .info { gap: 12px }
@@ -148,10 +194,22 @@ footer { margin-top: 14px; color: var(--muted); font-size: 13px; text-align: cen
   .controls, .scrub { gap: 12px }
   dd { font-size: 21px }
 }
+@media (min-width: 761px) and (max-height: 755px) {
+  main { padding-top: 8px }
+  #results button { padding-block: 7px }
+  .info { gap: 8px; padding-block: 12px }
+  dl { padding-block: 10px; row-gap: 10px }
+  .controls { padding-block: 8px }
+}
 @media (max-width: 760px) {
   main { max-width: 600px; padding: 16px 12px }
   header { margin-bottom: 14px }
   header .tag { display: none }
+  #results { gap: 6px; margin-bottom: 12px }
+  #results button { grid-template-columns: 1fr; gap: 2px; padding: 7px 4px; text-align: center }
+  .name { justify-content: center; font-size: 15px; gap: 5px }
+  .result { justify-self: center; font-size: 12px }
+  .stats { display: grid; justify-content: center; line-height: 1.45 }
   .brand { gap: 10px }
   .brand svg { width: 38px }
   .layout { grid-template-columns: 100%; grid-template-areas: "floor" "controls" "info" }
@@ -195,6 +253,15 @@ footer { margin-top: 14px; color: var(--muted); font-size: 13px; text-align: cen
     <div class="tag">Offline simulation &nbsp; / &nbsp; A4 → K4</div>
   </header>
   <noscript>Enable JavaScript to replay this local simulation.</noscript>
+  <div id="results" role="group" aria-label="Final results. Select a mission to replay."></div>
+  <template id="choice">
+    <button type="button">
+      <span class="name"></span><span class="result"></span>
+      <span class="stats">
+        <span class="moves"></span><span class="collisions"></span><span class="time"></span>
+      </span>
+    </button>
+  </template>
   <div class="layout">
     <section class="panel floor" aria-label="Warehouse map">
       <div class="row"><h2>Warehouse floor</h2><span class="tag">1 cell = 1 m</span></div>
@@ -278,7 +345,7 @@ footer { margin-top: 14px; color: var(--muted); font-size: 13px; text-align: cen
     </section>
 
     <section class="panel info" id="info" aria-label="Mission details">
-      <div class="row"><span class="eyebrow">Detour mission</span><span class="badge" id="status">Ready</span></div>
+      <div class="row"><span class="eyebrow" id="missionName">Detour mission</span><span class="badge" id="status">Ready</span></div>
       <div id="message" role="status">
         <h2 id="title"></h2>
         <p id="detail"></p>
@@ -290,17 +357,32 @@ footer { margin-top: 14px; color: var(--muted); font-size: 13px; text-align: cen
         <div><dt>Sim time</dt><dd id="seconds"></dd></div>
       </dl>
       <div class="lesson">
-        <h2>Why stop at E4?</h2>
-        <p>Arrival, detection and replanning share one timestamp. Use Back and Step to see what changes.</p>
+        <h2 id="question"></h2>
+        <p id="hint"></p>
         <button id="jump">Jump to sensor stop</button>
       </div>
     </section>
   </div>
-  <footer>Replay advances one event at a time and pauses at the sensor stop. The clock shows simulated time.</footer>
+  <footer>Select a mission above to replay it. Results show the full run. A collision means entering a shelf or a closed cell.</footer>
 </main>
 
-<!-- Copy of logs/detour.json for local file access. The browser test checks for drift. -->
-<script type="application/json" id="mission">
+<!-- Embedded copies of the three JSON logs for local playback. The browser test checks for drift. -->
+<script type="application/json" id="log-clear">
+{"version": 1, "mission": "clear", "events": [
+    {"cell":"A4","event":"start","facing":"E","moves":0,"pose":{"heading_rad":0.0,"x_m":0.0,"y_m":0.0},"route":["A4","B4","C4","D4","E4","F4","G4","H4","I4","J4","K4"],"seconds":0.0},
+    {"cell":"B4","event":"move","facing":"E","moves":1,"pose":{"heading_rad":0.0,"x_m":1.0,"y_m":0.0},"seconds":1.0},
+    {"cell":"C4","event":"move","facing":"E","moves":2,"pose":{"heading_rad":0.0,"x_m":2.0,"y_m":0.0},"seconds":2.0},
+    {"cell":"D4","event":"move","facing":"E","moves":3,"pose":{"heading_rad":0.0,"x_m":3.0,"y_m":0.0},"seconds":3.0},
+    {"cell":"E4","event":"move","facing":"E","moves":4,"pose":{"heading_rad":0.0,"x_m":4.0,"y_m":0.0},"seconds":4.0},
+    {"cell":"F4","event":"move","facing":"E","moves":5,"pose":{"heading_rad":0.0,"x_m":5.0,"y_m":0.0},"seconds":5.0},
+    {"cell":"G4","event":"move","facing":"E","moves":6,"pose":{"heading_rad":0.0,"x_m":6.0,"y_m":0.0},"seconds":6.0},
+    {"cell":"H4","event":"move","facing":"E","moves":7,"pose":{"heading_rad":0.0,"x_m":7.0,"y_m":0.0},"seconds":7.0},
+    {"cell":"I4","event":"move","facing":"E","moves":8,"pose":{"heading_rad":0.0,"x_m":8.0,"y_m":0.0},"seconds":8.0},
+    {"cell":"J4","event":"move","facing":"E","moves":9,"pose":{"heading_rad":0.0,"x_m":9.0,"y_m":0.0},"seconds":9.0},
+    {"cell":"K4","event":"move","facing":"E","moves":10,"pose":{"heading_rad":0.0,"x_m":10.0,"y_m":0.0},"seconds":10.0}
+]}
+</script>
+<script type="application/json" id="log-detour">
 {"version": 1, "mission": "detour", "events": [
     {"cell":"A4","event":"start","facing":"E","moves":0,"pose":{"heading_rad":0.0,"x_m":0.0,"y_m":0.0},"route":["A4","B4","C4","D4","E4","F4","G4","H4","I4","J4","K4"],"seconds":0.0},
     {"cell":"B4","event":"move","facing":"E","moves":1,"pose":{"heading_rad":0.0,"x_m":1.0,"y_m":0.0},"seconds":1.0},
@@ -326,10 +408,20 @@ footer { margin-top: 14px; color: var(--muted); font-size: 13px; text-align: cen
     {"cell":"K4","event":"move","facing":"S","moves":16,"pose":{"heading_rad":-1.570796327,"x_m":10.0,"y_m":0.0},"seconds":20.71238898}
 ]}
 </script>
+<script type="application/json" id="log-sealed">
+{"version": 1, "mission": "sealed", "events": [
+    {"cell":"A4","event":"start","facing":"E","moves":0,"pose":{"heading_rad":0.0,"x_m":0.0,"y_m":0.0},"route":["A4","B4","C4","D4","E4","F4","G4","H4","I4","J4","K4"],"seconds":0.0},
+    {"cell":"B4","event":"move","facing":"E","moves":1,"pose":{"heading_rad":0.0,"x_m":1.0,"y_m":0.0},"seconds":1.0},
+    {"cell":"C4","event":"move","facing":"E","moves":2,"pose":{"heading_rad":0.0,"x_m":2.0,"y_m":0.0},"seconds":2.0},
+    {"cell":"D4","event":"move","facing":"E","moves":3,"pose":{"heading_rad":0.0,"x_m":3.0,"y_m":0.0},"seconds":3.0},
+    {"cell":"E4","event":"move","facing":"E","moves":4,"pose":{"heading_rad":0.0,"x_m":4.0,"y_m":0.0},"seconds":4.0},
+    {"cell":"E4","closed":["F1","F4","F7"],"event":"map_update","facing":"E","moves":4,"pose":{"heading_rad":0.0,"x_m":4.0,"y_m":0.0},"seconds":4.0},
+    {"cell":"E4","event":"no_route","facing":"E","moves":4,"pose":{"heading_rad":0.0,"x_m":4.0,"y_m":0.0},"seconds":4.0}
+]}
+</script>
 <script>
 "use strict";
 const byId = id => document.getElementById(id);
-const log = JSON.parse(byId("mission").textContent);
 const directions = {E: "East", N: "North", W: "West", S: "South"};
 const columns = "ABCDEFGHIJK";
 
@@ -348,10 +440,70 @@ function replay(events) {
     return {...event, route, closed, trail};
   });
 }
-const frames = replay(log.events);
-const stop = frames.findIndex(frame => frame.event === "stop");
-const last = frames.length - 1;
-byId("seek").max = last;
+
+function isShelf(cell) {
+  return "BCDFGHIJ".includes(cell[0]) && "2356".includes(cell[1]);
+}
+
+// Check entry against the closures known at that event, not the final map.
+// Stops, turns and route changes never count as entries.
+function countCollisions(frames) {
+  return frames.filter(frame => frame.event === "move" &&
+    (isShelf(frame.cell) || frame.closed.includes(frame.cell))).length;
+}
+
+const lessons = {
+  clear: {
+    question: "Why keep moving?",
+    hint: "At E4 the next cell is open. Step once to cross F4 and compare with the other runs.",
+    jump: "Jump to E4"
+  },
+  detour: {
+    question: "Why stop at E4?",
+    hint: "Arrival, detection and replanning share one timestamp. Use Back and Step to see what changes.",
+    jump: "Jump to sensor stop"
+  },
+  sealed: {
+    question: "Why stay at E4?",
+    hint: "Look down column F. Which crossings are shelves, and which ones did the map update close?",
+    jump: "Jump to map update"
+  }
+};
+
+const missions = new Map();
+let frames, last, checkpoint;
+
+function selectMission(name) {
+  frames = missions.get(name);
+  last = frames.length - 1;
+  checkpoint = frames.findIndex(frame => frame.event === "stop" || frame.event === "map_update");
+  byId("seek").max = last;
+  byId("missionName").textContent = name + " mission";
+  for (const button of byId("results").children) {
+    button.setAttribute("aria-pressed", String(button.dataset.mission === name));
+  }
+  for (const [id, text] of Object.entries(lessons[name])) byId(id).textContent = text;
+  seek(0);
+}
+
+function addMission(name) {
+  const log = JSON.parse(byId("log-" + name).textContent);
+  const run = replay(log.events);
+  const end = run[run.length - 1];
+  const docked = end.cell === "K4";
+  const button = byId("choice").content.firstElementChild.cloneNode(true);
+  button.dataset.mission = name;
+  button.querySelector(".name").textContent = name[0].toUpperCase() + name.slice(1);
+  const result = button.querySelector(".result");
+  result.textContent = (docked ? "Docked" : "No route") + " · " + end.cell;
+  result.classList.toggle("unreached", !docked);
+  button.querySelector(".moves").textContent = end.moves + " moves";
+  button.querySelector(".collisions").textContent = countCollisions(run) + " collisions";
+  button.querySelector(".time").textContent = end.seconds.toFixed(3) + " s";
+  missions.set(name, run);
+  button.onclick = () => selectMission(name);
+  byId("results").append(button);
+}
 
 function point(cell) {
   return [60 + columns.indexOf(cell[0]) * 60, 62 + (Number(cell[1]) - 1) * 60];
@@ -371,7 +523,7 @@ for (const column of columns) {
   for (const row of "1234567") {
     const cell = column + row;
     if (column === "A") svg("labels", "text", {x: 14, y: point(cell)[1] + 5}).textContent = row;
-    if ("BCDFGHIJ".includes(column) && "2356".includes(row)) {
+    if (isShelf(cell)) {
       svg("shelves", "use", {href: "#shelf", transform: at(cell), "data-cell": cell});
     }
   }
@@ -386,6 +538,12 @@ function describe(frame) {
     case "stop":
       return ["Obstacle detected", "The sensor sees a crate at " + frame.closed[0] +
         ". The rover stops one cell short. Step once to reveal the new route."];
+    case "map_update":
+      return ["Map updated", "The map closes " + frame.closed.join(", ") +
+        ". The rover cancels its route without moving."];
+    case "no_route":
+      return ["No route", "Every crossing in column F is blocked. The rover stays at " +
+        frame.cell + " without reaching the dock."];
     case "replan":
       return ["Detour planned", "A* found a way around the crate. The new route starts at " +
         frame.cell + " and takes " + (frame.route.length - 1) + " more moves."];
@@ -394,7 +552,7 @@ function describe(frame) {
         ". Turning takes time but adds no moves."];
     case "move":
       if (!next) return ["Dock reached", "The rover reached " + frame.cell + " after travelling " +
-        frame.moves + " metres. Replay to inspect the detour."];
+        frame.moves + " metres. Select another mission to compare."];
       return ["Moved to " + frame.cell, "One metre travelled. The next cell on the planned route is " + next + "."];
   }
 }
@@ -406,14 +564,16 @@ function draw() {
   const playing = timer !== null;
   const complete = index === last;
   const [title, detail] = describe(frame);
-  byId("info").dataset.event = complete ? "finish" : frame.event;
+  const docked = complete && frame.cell === "K4";
+  byId("info").dataset.event = docked ? "finish" : frame.event;
   byId("title").textContent = title;
   byId("detail").textContent = detail;
   byId("cell").textContent = frame.cell;
   byId("facing").textContent = directions[frame.facing];
   byId("moves").textContent = frame.moves;
   byId("seconds").textContent = frame.seconds.toFixed(3) + " s";
-  byId("status").textContent = playing ? "Playing" : complete ? "Complete" : index ? "Paused" : "Ready";
+  const status = complete ? (docked ? "Docked" : "Stopped") : index ? "Paused" : "Ready";
+  byId("status").textContent = playing ? "Playing" : status;
   byId("rover").setAttribute("transform", at(frame.cell));
   byId("active").setAttribute("transform", at(frame.cell));
   byId("heading").setAttribute("transform", "rotate(" + Math.round(-frame.pose.heading_rad * 180 / Math.PI) + ")");
@@ -452,7 +612,7 @@ byId("play").onclick = () => {
   if (index === last) index = 0;
   timer = setInterval(() => {
     index++;
-    if (index === stop || index === last) seek(index);
+    if (index === checkpoint || index === last) seek(index);
     else draw();
   }, 800);
   draw();
@@ -461,11 +621,12 @@ byId("back").onclick = () => seek(index - 1);
 byId("step").onclick = () => seek(index + 1);
 byId("reset").onclick = () => seek(0);
 byId("jump").onclick = () => {
-  seek(stop);
+  seek(checkpoint >= 0 ? checkpoint : frames.findIndex(frame => frame.cell === "E4"));
   byId("map").scrollIntoView({block: "nearest"});
 };
 byId("seek").oninput = event => seek(event.target.valueAsNumber);
-draw();
+for (const name of Object.keys(lessons)) addMission(name);
+selectMission("detour");
 </script>
 </body>
 </html>
