@@ -1,10 +1,20 @@
 # Warehouse Rover · Motion and maps in Python
 
+**A crate blocks the shortest path to the dock. Can the rover still deliver?** Try three simulated deliveries on the same map, then step through the moment the routes diverge.
+
+**[Download the offline ZIP](https://github.com/gunesh-hub/gunesh-hub/raw/main/experiments/robot-motion/warehouse-rover/warehouse-rover.zip)** · [Read the walkthrough](./START-HERE.txt) · [Compare the runs](#compare-the-three-missions)
+
+Extract the ZIP and open **`warehouse-rover/dashboard.html`** in a browser. The walkthrough, screenshot, JSON logs, Python simulator and tests are included. Only the optional coding exercises need Python.
+
+![Warehouse Rover paused at E4 after four moves. The dashed route turns north to cross at F1 around the blocked F4 cell.](./preview.png)
+
+*At 4.000 simulated seconds the rover has a new route but still faces east. Which readings will change when you press Step?*
+
 [Run a delivery](#run-a-delivery) and [compare two decisions at E4](#replan-at-e4). Then [replay the mission](#record-and-replay-a-mission) to see why three events can happen at the same instant.
 
 ## Inspect the detour offline
 
-1. Open [dashboard.html](./dashboard.html) on GitHub, select **Download raw file** and open the saved HTML in a browser. The file includes [all three simulated runs](#record-and-replay-a-mission). It needs no server, internet connection or Python installation.
+1. Open the extracted dashboard. For the browser demo alone, open [dashboard.html](./dashboard.html) on GitHub, select **Download raw file** and open the saved file locally. It embeds [all three simulated runs](#record-and-replay-a-mission).
 2. Start with **Detour** selected and press **Play**. Use **Pause** at any time, or let the replay pause automatically at **E4**. The red crate occupies F4. The solid blue line shows the four metres already travelled.
 3. Predict which way the rover will turn. Select **Back** once and then **Step** twice. Watch the dashed green route and the simulated clock.
 
@@ -32,6 +42,21 @@ A collision counts only when a move enters a shelf or a cell already closed at t
 **Why does the detour take 10.712 extra seconds for just six extra metres?** Count the turns in the replay. At 1 m/s the extra travel takes 6 s. Three quarter turns at 1 rad/s add 3 × π/2 ≈ 4.712 s.
 
 To check the dashboard from a full project copy, follow the [browser test setup](../README.md#optional-browser-test) to install Playwright and Chromium, then run `python test_dashboard.py` from this folder. The [test](./test_dashboard.py) compares all 40 browser frames with fresh Python runs, verifies the embedded logs and checks both valid and deliberately invalid moves to test the collision counter.
+
+<details>
+<summary>Rebuild the ZIP and preview from a repository copy</summary>
+
+With Playwright and Chromium installed as above, run these commands from the Warehouse Rover folder. Choose a new output directory for each build.
+
+```sh
+python -m unittest -q
+python test_dashboard.py
+python package_demo.py demo-build
+```
+
+The [packaging script](./package_demo.py) checks a standalone copy of the HTML in an offline browser. It compares the three replays with fresh simulations and captures the detour immediately after replanning. The output folder contains `preview.png` and `warehouse-rover.zip`. The ZIP includes the same preview and only the files named in the script.
+
+</details>
 
 ## Explore the warehouse
 

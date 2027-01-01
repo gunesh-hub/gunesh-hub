@@ -1,0 +1,52 @@
+WAREHOUSE ROVER
+A one-minute experiment with three simulated deliveries
+
+Extract the ZIP, then open dashboard.html in a browser with JavaScript enabled.
+The dashboard works offline. You can copy that HTML file alone to another
+computer. If you see code in a text editor, use Open With and choose a browser.
+
+Can the rover reach K4 when a crate blocks F4?
+
+1. Leave Detour selected and press Play. The replay pauses at E4 after four
+   moves. The red square marks F4. Which way would you turn?
+
+2. Press Step once. Compare your screen with preview.png. The dashed route
+   now goes through F1, but the clock still reads 4.000 s. Planning takes
+   no simulated time. Step again to turn north. The clock now reads 5.571 s
+   and the move count is still four. Press Play to finish.
+
+3. Choose Clear, select Jump to E4 and press Step. The rover enters F4.
+
+4. Choose Sealed, select Jump to map update and press Step. Why can't the
+   rover take the same detour this time? Check every cell in column F.
+
+Check your prediction
+---------------------
+Clear     K4   10 moves   10.000 s   0 collisions
+Detour    K4   16 moves   20.712 s   0 collisions
+Sealed    E4    4 moves    4.000 s   0 collisions   No route
+
+In Sealed, the map closes F1, F4 and F7. Shelves occupy the rest of column F.
+The rover stops without making the delivery. A collision means moving into a
+shelf or a closed cell. Detecting the crate before entering F4 avoids one.
+
+Explore the data
+----------------
+Open logs/detour.json in a text editor and look for the three events at
+4.0 seconds. Read them in order. What changes between move, stop and replan?
+The other two examples are logs/clear.json and logs/sealed.json.
+
+The dashboard embeds these recordings. Editing a separate JSON file won't
+change the replay in the browser.
+
+Optional Python exercise (Python 3.8 or later, standard library only)
+-------------------------------------------------------------------
+Open a terminal in this extracted folder and run the following commands.
+
+    python delivery.py
+    python mission_log.py replay logs/detour.json
+    python -m unittest -q
+
+The second command prints the events and ends with 16 moves. The final
+command checks the motion, map, planner, delivery and replay. If your system
+uses python3, substitute python3 for python in each command.

@@ -2,7 +2,11 @@
 
 I work on robotics and IoT projects with a focus on hands-on learning. In my workshops for engineering students, we predict what will happen, then test it together.
 
-## Featured project
+## Featured projects
+
+**[Warehouse Rover · Offline robotics lab](https://github.com/gunesh-hub/gunesh-hub/tree/main/experiments/robot-motion/warehouse-rover)**
+
+A crate blocks the aisle. Can the rover still reach the dock? [Download the demo](https://github.com/gunesh-hub/gunesh-hub/raw/main/experiments/robot-motion/warehouse-rover/warehouse-rover.zip), extract it and open `dashboard.html` to compare three simulated deliveries. No installation needed.
 
 **[Chess Master · Chess analyser](https://github.com/gunesh-hub/gunesh-hub/tree/main/projects/chess-analyser)**
 
