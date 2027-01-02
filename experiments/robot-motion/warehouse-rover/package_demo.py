@@ -17,6 +17,7 @@ FILES = (
     "motion.py", "warehouse.py", "planner.py", "delivery.py", "mission_log.py",
     "test_motion.py", "test_warehouse.py", "test_planner.py",
     "test_delivery.py", "test_mission_log.py",
+    "fastest.py", "test_fastest.py",
 )
 
 

@@ -10,7 +10,7 @@ Extract the ZIP and open **`warehouse-rover/dashboard.html`** in a browser. The 
 
 *At 4.000 simulated seconds the rover has a new route but still faces east. Which readings will change when you press Step?*
 
-[Run a delivery](#run-a-delivery) and [compare two decisions at E4](#replan-at-e4). Then [replay the mission](#record-and-replay-a-mission) to see why three events can happen at the same instant.
+[Run a delivery](#run-a-delivery) and [compare two decisions at E4](#replan-at-e4). Then [replay the mission](#record-and-replay-a-mission) or try the [shortest versus fastest challenge](#can-eight-moves-beat-six).
 
 ## Inspect the detour offline
 
@@ -165,6 +165,36 @@ print(manhattan("A2", "E2"), len(route) - 1)  # 4 6
 The rover must leave row 2 and come back. Those two extra moves explain why the estimate can be lower than the true cost.
 
 To verify the results, put [test_planner.py](./test_planner.py) and [test_delivery.py](./test_delivery.py) alongside the four demo files. Run `python -m unittest -v test_planner test_delivery`. The planner tests compare A* with breadth-first search for all 45 × 45 start and goal pairs. The delivery tests check turns, travel, the sensor stop, both detours and the sealed map.
+
+### Can eight moves beat six?
+
+Start at **B1 facing east** and finish at **C4**. The shelf directly below B1 forces a choice. Reverse towards A1 or keep driving east towards E1? Predict which route arrives first. Either final heading is allowed.
+
+From the extracted ZIP or this source folder, run [fastest.py](./fastest.py) with Python 3.8 or newer. It uses the same simulator as the delivery example.
+
+```sh
+python fastest.py
+```
+
+<details>
+<summary>Compare the routes and account for every second</summary>
+
+```text
+Fewest moves: B1 A1 A2 A3 A4 B4 C4
+  6 moves, 6.283 s turning, 12.283 s total
+Least time: B1 C1 D1 E1 E2 E3 E4 D4 C4
+  8 moves, 3.142 s turning, 11.142 s total
+```
+
+The rover drives at 1 m/s and turns at 1 rad/s. The short route starts with a half turn, then needs two quarter turns. Its total time is **6 + 2π seconds**. The longer route needs just two quarter turns, taking **8 + π seconds**. Saving π seconds of turning more than pays for two extra metres of travel.
+
+The original A* planner minimises moves. Here Dijkstra’s algorithm minimises simulated seconds. The important change is what the planner tracks. Reaching the same cell facing north or east gives different costs for the next move, so it keeps a separate arrival time for each **(cell, heading)** pair.
+
+</details>
+
+**Try a new constraint.** Suppose the rover must finish facing east. The short route already does. The eight-move route ends facing west. Add a final half turn to its time by hand. Which of the two routes wins now?
+
+Run `python -m unittest -v test_fastest` to [check the planner](./test_fastest.py). On this small floor the test can enumerate every path that visits each cell at most once. It compares the best time with the simulated drive for all 45 × 45 open start and goal pairs.
 
 ## Record and replay a mission
 

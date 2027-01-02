@@ -50,3 +50,14 @@ Open a terminal in this extracted folder and run the following commands.
 The second command prints the events and ends with 16 moves. The final
 command checks the motion, map, planner, delivery and replay. If your system
 uses python3, substitute python3 for python in each command.
+
+Bonus challenge: Can eight moves beat six?
+------------------------------------------
+Start at B1 facing east and head for C4. Predict which route will arrive
+first. Run the comparison in the same folder.
+
+    python fastest.py
+
+The six-move route starts with a U-turn. The eight-move route takes just
+two quarter turns and reaches C4 in 11.142 s instead of 12.283 s. Both
+runs end on arrival, regardless of which way the rover faces.
